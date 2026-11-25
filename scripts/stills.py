@@ -177,7 +177,24 @@ def main():
             print(f"{sid}: {state or 'timed out'} {str(status.get('error') or '')[:200]}", file=sys.stderr)
             failures += 1
             continue
-        src = find_output(status, args.outputs)
+        # Download the result through the API, so a Maestro on another machine
+        # (reached through a tunnel) works the same as a local one.
+        names = status.get("output_files") or []
+        if isinstance(names, str):
+            names = [names]
+        name = Path(str(names[0])).name if names else ""
+        src = None
+        if name:
+            tmp = out / f".{sid}.download{Path(name).suffix or '.png'}"
+            try:
+                url = args.api + "/api/v1/file/" + urllib.request.quote(name)
+                with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
+                    shutil.copyfileobj(r, f)
+                src = tmp
+            except (urllib.error.URLError, OSError) as e:
+                print(f"{sid}: download of {name} failed: {e}", file=sys.stderr)
+        if src is None:
+            src = find_output(status, args.outputs)
         if not src:
             print(f"{sid}: finished but no output file found", file=sys.stderr)
             failures += 1
@@ -187,7 +204,9 @@ def main():
         else:
             from PIL import Image
             Image.open(src).convert("RGB").save(target)
-        records[sid] = {**body, "id": sid, "job": job, "source_output": src.name, "sha256": sha256(target),
+        if src.name.startswith(f".{sid}.download"):
+            src.unlink(missing_ok=True)
+        records[sid] = {**body, "id": sid, "job": job, "source_output": name or src.name, "api": args.api, "sha256": sha256(target),
                         "rendered": time.strftime("%Y-%m-%dT%H:%M:%S")}
         record_path.write_text(json.dumps(list(records.values()), indent=1, ensure_ascii=False) + "\n")
         print(f"{sid}: -> {target}", flush=True)
