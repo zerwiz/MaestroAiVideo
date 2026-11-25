@@ -23,7 +23,7 @@ set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 root="${MAESTRO_DIR:-$here}"
-app="$root/app"
+app="${FETCH_ROOT:-$root/app}"   # FETCH_ROOT: put files under another tree (e.g. ComfyUI's models/)
 tries="${FETCH_TRIES:-30}"
 conn="${FETCH_CONN:-4}"
 
