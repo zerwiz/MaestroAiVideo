@@ -9,6 +9,9 @@ https://huggingface.co/DeepBeepMeep/MiniMax-H3/resolve/fec7846aef352e58a1cfb6994
 https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/0543966fbdce5ba05709a8f2031c94bdba629b4a/vae/minimax_h3_video_vae_fp16.safetensors ckpts/minimax_h3/vae/minimax_h3_video_vae_fp16.safetensors 5207808496 7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522
 https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/0543966fbdce5ba05709a8f2031c94bdba629b4a/vae/minimax_h3_audio_vae_fp32.safetensors ckpts/minimax_h3/vae/minimax_h3_audio_vae_fp32.safetensors 605254808 8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48
 
+# int8_convrot video VAE (Kijai experimental) used by the fused-turbo branches; smaller decode
+https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/a3e7d8da4ae7ba8df0779094cf5ab9d6ee855fe4/minimax_h3_video_vae_int8_convrot.safetensors ckpts/minimax_h3/vae/minimax_h3_video_vae_int8_convrot.safetensors 3171670912 9bb2d96f218c76babd85e0611b85ca8fb330a90546c01a0005e8a58a59593410
+
 # Qwen3-VL-32B conditioner: the default NVFP4-AWQ (compatibility kernels below RTX 50)
 https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/0543966fbdce5ba05709a8f2031c94bdba629b4a/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors ckpts/minimax_h3/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors 15687142551 35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6
 # ...and the Q2_K GGUF Maestro recommends on cards with 16 GB or less
