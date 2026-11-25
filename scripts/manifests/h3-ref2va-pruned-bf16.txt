@@ -1,0 +1,3 @@
+# MiniMax H3 Omni — Pruned, bf16 transformer: the diffusion model for the ComfyUI + RefPacks road.
+# Fetched fresh: the October copies (058f5ff4) carry corrupt tensor data under a correct header.
+https://huggingface.co/DeepBeepMeep/MiniMax-H3/resolve/fec7846aef352e58a1cfb699455e3d104281e68b/MiniMax-H3-Ref2VA-pruned_rank8_bf16.safetensors ckpts/MiniMax-H3-Ref2VA-pruned_rank8_bf16.safetensors 40313009088 0aa9a3260e77c91ff0eb3a40988a5f0d4cf3b86e43b22382725d4f8020c0a896
