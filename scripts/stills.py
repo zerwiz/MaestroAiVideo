@@ -18,6 +18,9 @@ Shot list (JSON):
       ]
     }
 
+A list with "kind": "clip" (an image-to-video model, "image_start" in params) keeps each
+result as <out-dir>/<id>.mp4 and writes no contact sheet.
+
 Each still lands as <out-dir>/<id>.png, and the render is recorded in
 <out-dir>/stills.json (id, prompt, seed, model, resolution, steps, job id, source
 output name, sha256). A shot whose PNG already exists with the same prompt and
@@ -144,7 +147,9 @@ def main():
         body.update(spec.get("params", {}))
         body.update(shot.get("params", {}))
         old = records.get(sid)
-        target = out / f"{sid}.png"
+        # A clip list ("kind": "clip") keeps the engine's video; a still list keeps a PNG.
+        ext = ".mp4" if spec.get("kind") == "clip" else ".png"
+        target = out / f"{sid}{ext}"
         if old and target.is_file() and old.get("prompt") == prompt and old.get("seed") == body["seed"] \
                 and old.get("sha256") == sha256(target):
             print(f"{sid}: up to date (seed {body['seed']})")
@@ -199,7 +204,7 @@ def main():
             print(f"{sid}: finished but no output file found", file=sys.stderr)
             failures += 1
             continue
-        if src.suffix.lower() == ".png":
+        if ext == ".mp4" or src.suffix.lower() == ".png":
             shutil.copy2(src, target)
         else:
             from PIL import Image
@@ -211,7 +216,7 @@ def main():
         record_path.write_text(json.dumps(list(records.values()), indent=1, ensure_ascii=False) + "\n")
         print(f"{sid}: -> {target}", flush=True)
 
-    if not args.dry_run:
+    if not args.dry_run and spec.get("kind") != "clip":
         contact_sheet(out, list(records.values()))
     return 1 if failures else 0
 
