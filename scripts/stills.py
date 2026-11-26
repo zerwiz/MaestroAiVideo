@@ -144,6 +144,8 @@ def main():
         }
         # Any other engine parameter (guidance_scale, sampler, ...) passes through:
         # list-wide "params" first, then the shot's own.
+        if spec.get("kind") != "clip":
+            body.setdefault("image_mode", 1)  # a still list asks for a picture, not a one-frame video
         body.update(spec.get("params", {}))
         body.update(shot.get("params", {}))
         old = records.get(sid)
