@@ -29,6 +29,17 @@ for rel in "$@"; do
   if [[ ! -f "$stamp" ]]; then echo "skip     $rel  (no verified stamp here)"; fail=1; continue; fi
   want="$(cut -d' ' -f1 "$stamp")"
   ssh "${ssh_opts[@]}" "$host" "mkdir -p \"$remote/$(dirname "$rel")\"" || { fail=1; continue; }
+  # Room first: the file plus a reserve (PUSH_RESERVE_GB, default 20) must fit on the
+  # receiving disk, less what a partial .incoming already holds. A push that fills the
+  # remote disk stops every other service there (2026-11-26: nidavellir /home at 100 %).
+  need_kb=$(( ($(stat -L -c %s "$src") / 1024) + ${PUSH_RESERVE_GB:-20} * 1024 * 1024 ))
+  read -r free_kb have_kb < <(ssh "${ssh_opts[@]}" "$host" \
+    "df -Pk \"$remote/$(dirname "$rel")\" | awk 'NR==2{printf \"%s \", \$4}'; stat -c %s \"$remote/$rel.incoming\" 2>/dev/null | awk '{print int(\$1/1024)}' || echo 0")
+  have_kb="${have_kb:-0}"
+  if (( free_kb + have_kb < need_kb )); then
+    echo "space    $rel  needs $((need_kb/1048576)) GB free on $host (incl. reserve), has $(((free_kb+have_kb)/1048576)) GB — not sent"
+    fail=1; continue
+  fi
   if ! rsync -a --partial -L -e "ssh ${ssh_opts[*]}" "$src" "$host:$remote/$rel.incoming"; then
     echo "rsync    $rel  failed"; fail=1; continue
   fi
