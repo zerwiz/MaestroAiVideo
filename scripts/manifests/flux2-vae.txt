@@ -1,0 +1,1 @@
+https://huggingface.co/DeepBeepMeep/Flux2/resolve/main/flux2_vae.safetensors ckpts/flux2_vae.safetensors 336211292 868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3
