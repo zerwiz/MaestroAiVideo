@@ -117,6 +117,7 @@ def main():
     ap.add_argument("--outputs", type=Path, default=Path(__file__).resolve().parent.parent / "app" / "outputs")
     ap.add_argument("--only", default="")
     ap.add_argument("--dry-run", action="store_true", help="print the requests, render nothing")
+    ap.add_argument("--by-model", action="store_true", help="render all shots of one model, then the next (fewer cold loads); order within a model is kept")
     ap.add_argument("--timeout-min", type=int, default=30, help="per still")
     args = ap.parse_args()
 
@@ -129,7 +130,14 @@ def main():
 
     style = spec.get("style", "").strip()
     failures = 0
-    for shot in spec["shots"]:
+    shots = spec["shots"]
+    if args.by_model:
+        default_model = spec.get("model_type", "flux_chroma")
+        first = {}
+        for sh in shots:
+            first.setdefault(sh.get("model_type", default_model), len(first))
+        shots = sorted(shots, key=lambda sh: first[sh.get("model_type", default_model)])
+    for shot in shots:
         sid = shot["id"]
         if only and sid not in only:
             continue
