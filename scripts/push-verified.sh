@@ -31,7 +31,7 @@ for rel in "$@"; do
   ssh "${ssh_opts[@]}" "$host" "mkdir -p \"$remote/$(dirname "$rel")\"" || { fail=1; continue; }
   # Room first: the file plus a reserve (PUSH_RESERVE_GB, default 20) must fit on the
   # receiving disk, less what a partial .incoming already holds. A push that fills the
-  # remote disk stops every other service there (2026-11-26: nidavellir /home at 100 %).
+  # remote disk stops every other service there (2026-11-26: a render host's /home at 100 %).
   need_kb=$(( ($(stat -L -c %s "$src") / 1024) + ${PUSH_RESERVE_GB:-20} * 1024 * 1024 ))
   read -r free_kb have_kb < <(ssh "${ssh_opts[@]}" "$host" \
     "df -Pk \"$remote/$(dirname "$rel")\" | awk 'NR==2{printf \"%s \", \$4}'; stat -c %s \"$remote/$rel.incoming\" 2>/dev/null | awk '{print int(\$1/1024)}' || echo 0")
