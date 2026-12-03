@@ -1,0 +1,2 @@
+https://huggingface.co/DeepBeepMeep/LTX-2/resolve/main/ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors ckpts/ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors 19483116240 ae777a7d5ea1830a9d0acdf784a1af278bfe421f109a8a8e2f0e1f2b03af34ef
+https://huggingface.co/DeepBeepMeep/Z-Image/resolve/main/ZImageTurbo_quanto_bf16_int8.safetensors ckpts/ZImageTurbo_quanto_bf16_int8.safetensors 6886911511 dd4b9172c0c4d69aa6d03a61f5be56c5fee5a9bc4ce1fcca5fc8633cec78d850

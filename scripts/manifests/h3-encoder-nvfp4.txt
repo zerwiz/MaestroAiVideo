@@ -1,0 +1,1 @@
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/0543966fbdce5ba05709a8f2031c94bdba629b4a/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors ckpts/minimax_h3/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors 15687142551 35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6
