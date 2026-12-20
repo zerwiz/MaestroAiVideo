@@ -46,3 +46,20 @@ causes that again.
 - Start and stop only with `./stop-maestro.sh --purge && ./start-maestro.sh`, then check the socket:
   `ss -tln | grep ':7860'`. A green systemd unit is not proof the forge is reachable — on a busy port it silently
   binds the next one.
+
+## 2026-11-25 — a model file is ready only when its sha256 matches Hugging Face
+
+Three H3 files that had sat in `app/ckpts/` since October had exactly the right byte size and the wrong bytes: the
+Ref2VA int8_convrot transformer, the Comfy video VAE fp16 and the Ref2VA bf16. Their sha256 matches no upload in the
+source repository's history, and the bf16's safetensors header is byte-identical to Hugging Face's while its tensor
+data differs. A download that dies and is resumed at the wrong offset leaves exactly this. Size checks pass, the
+catalogue says ready, and the render fails or comes out wrong much later.
+
+- Fetch large files with `scripts/fetch-verified.sh <manifest>`. It uses a resuming, parallel `aria2c` and then
+  proves each file by size **and** sha256, taken from Hugging Face's `x-linked-size` / `x-linked-etag` headers.
+  `scripts/hf-manifest-line.sh <url> <path>` prints a manifest line.
+- Check what is on disk, with no network: `scripts/fetch-verified.sh --verify scripts/manifests/<name>.txt`.
+- Copying a file from another machine proves only that the copy matches its source. Compare the sum with Hugging
+  Face's as well, or the copy carries the fault forward.
+- `_check_model_downloaded` now judges the variant the loader will open (not any variant), and refuses an empty file
+  or one with a download sidecar. A `.sha256` stamp written by `fetch-verified.sh` must agree on the size.

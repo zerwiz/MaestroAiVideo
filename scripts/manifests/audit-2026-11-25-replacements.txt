@@ -1,0 +1,3 @@
+# Replacements for files found corrupt on another machine (2026-11-25 audit): fresh copies, sha256 against Hugging Face.
+https://huggingface.co/DeepBeepMeep/Kandinsky5/resolve/main/kandinsky5lite_i2v_5s_bf16.safetensors ckpts/kandinsky5lite/kandinsky5lite_i2v_5s_bf16.safetensors 4015514184 020359e1799a1d4fba9caec345076dd96f45320b779011b22b1501803afa1359
+https://huggingface.co/DeepBeepMeep/HunyuanVideo/resolve/main/clip_vit_large_patch14/model.safetensors ckpts/clip_vit_large_patch14/model.safetensors 1710540580 a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb

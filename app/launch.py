@@ -587,13 +587,55 @@ def _variant_group_filenames(urls, model_type: str | None = None) -> list:
     return unique
 
 
-def _variant_group_downloaded(urls, model_type: str | None = None) -> bool:
-    """True when ANY variant (full bf16 vs quantized int8...) of one weight
-    group exists locally. Resolves through the files locator so checkpoints
-    in linked model folders (Settings -> System -> Linked Model Folders)
-    light up too — a hardcoded ckpts_dir check misses every secondary root."""
-    for filename in _variant_group_filenames(urls, model_type=model_type):
-        if wgp.fl.locate_file(filename, error_if_none=False) is not None:
+def _variant_group_downloaded(urls, model_type: str | None = None, prefer: str | None = None) -> bool:
+    """True when a usable variant of one weight group is complete on disk.
+
+    Resolves through the files locator so checkpoints in linked model folders
+    (Settings -> System -> Linked Model Folders) light up too — a hardcoded
+    ckpts_dir check misses every secondary root.
+
+    Two rules keep this from claiming a model is ready when generation would
+    still have to download it:
+
+    * ``prefer`` is the filename the loader will actually open (from
+      ``wgp.get_model_filename`` with the current quantization). When given,
+      only that file and its declared compatibility aliases count. A bf16 file
+      on disk does not make an int8 branch ready: the loader never opens it.
+    * A located file must be complete: not empty, with no download sidecar
+      (``.aria2``, ``.incomplete``, ``.part``, ``.download``) beside it, and,
+      when a ``<file>.sha256`` stamp from scripts/fetch-verified.sh exists,
+      the size it recorded must match.
+    """
+
+    def _complete(path):
+        try:
+            real = os.path.realpath(path)
+            if not os.path.isfile(real):
+                return False
+            size = os.path.getsize(real)
+            if size <= 0:
+                return False
+            for suffix in (".aria2", ".incomplete", ".part", ".download"):
+                if os.path.exists(path + suffix) or os.path.exists(real + suffix):
+                    return False
+            stamp = path + ".sha256"
+            if os.path.isfile(stamp):
+                with open(stamp, "r", encoding="utf-8") as handle:
+                    fields = handle.read().split()
+                if len(fields) >= 2 and fields[1] != str(size):
+                    return False
+            return True
+        except OSError:
+            return False
+
+    names = _variant_group_filenames(urls, model_type=model_type)
+    if prefer:
+        wanted = os.path.normcase(os.path.basename(str(prefer)))
+        if any(os.path.normcase(n) == wanted for n in names):
+            names = _variant_group_filenames([prefer], model_type=model_type)
+    for filename in names:
+        located = wgp.fl.locate_file(filename, error_if_none=False)
+        if located is not None and _complete(located):
             return True
     return False
 
@@ -638,8 +680,10 @@ def _check_model_downloaded(model_type: str) -> bool:
     """Check if a model's checkpoint files are downloaded.
 
     Models often list multiple URLs (e.g. full bf16 + quantized int8) per
-    weight group; ONE variant per group is enough. Every group (main
-    transformer + each weight module) must be present.
+    weight group. For the main transformer group, only the variant the loader
+    will open with the current quantization counts (plus its declared
+    aliases); for each weight module, one complete variant is enough. A file
+    that is still downloading never counts.
     """
     try:
         model_def = wgp.get_model_def(model_type)
@@ -648,8 +692,25 @@ def _check_model_downloaded(model_type: str) -> bool:
         groups = _model_weight_groups(model_type)
         if not groups:
             return False
-        if not all(_variant_group_downloaded(g, model_type=model_type) for g in groups):
-            return False
+        # The main group comes first when the definition declares URLs.
+        loader_choice = None
+        pick = getattr(wgp, "get_model_filename", None)
+        if callable(pick) and isinstance(model_def.get("URLs"), (list, str)):
+            try:
+                loader_choice = pick(
+                    model_type,
+                    getattr(wgp, "transformer_quantization", "int8"),
+                    getattr(wgp, "transformer_dtype_policy", ""),
+                ) or None
+            except Exception:
+                loader_choice = None
+        for index, group in enumerate(groups):
+            if index == 0 and loader_choice:
+                ready = _variant_group_downloaded(group, model_type=model_type, prefer=loader_choice)
+            else:
+                ready = _variant_group_downloaded(group, model_type=model_type)
+            if not ready:
+                return False
         # Some edit pipelines split required conditioning weights out of the
         # main transformer/text-encoder groups. Krea 2 Edit cannot run without
         # its Qwen3-VL vision tower, so do not report it as ready until that

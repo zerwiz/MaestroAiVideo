@@ -1,0 +1,5 @@
+# Chroma HD stills (flux_chroma, int8) and the Flux support files it loads.
+# The transformer is a symlink to the verified copy on the external drive (it must be mounted).
+https://huggingface.co/DeepBeepMeep/Flux/resolve/main/flux1-chroma_hd_quanto_bf16_int8.safetensors ckpts/flux1-chroma_hd_quanto_bf16_int8.safetensors 8935370416 b2e40c508552c1e75c633897b9ed53f644ed66d264cd373464ca09aa84544ff5
+https://huggingface.co/DeepBeepMeep/LTX_Video/resolve/main/T5_xxl_1.1/T5_xxl_1.1_enc_quanto_bf16_int8.safetensors ckpts/T5_xxl_1.1/T5_xxl_1.1_enc_quanto_bf16_int8.safetensors 4896193821 03b60a5957624accb83086771af4f7d48665d2d3c076ca0c626f31ec0fc52087
+https://huggingface.co/DeepBeepMeep/Flux/resolve/main/flux_vae.safetensors ckpts/flux_vae.safetensors 335304388 afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38

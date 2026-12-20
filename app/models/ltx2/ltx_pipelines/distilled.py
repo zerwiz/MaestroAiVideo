@@ -453,6 +453,20 @@ class _TransformerBenchWrapper:
         return total_ms, calls
 
 
+
+def _stage_1_sigma_values():
+    """Stage-1 sigma schedule. MAESTRO_LTX_STAGE1_SIGMAS overrides the distilled default with a
+    comma-separated list that falls from 1.0 to 0.0 (e.g. the 6-step schedule
+    "1.0,0.9875,0.975,0.909375,0.725,0.421875,0.0"). A malformed value is refused loudly, never guessed."""
+    raw = os.environ.get("MAESTRO_LTX_STAGE1_SIGMAS", "").strip()
+    if not raw:
+        return DISTILLED_SIGMA_VALUES
+    values = [float(v) for v in raw.replace("[", "").replace("]", "").split(",") if v.strip()]
+    if len(values) < 2 or values[0] != 1.0 or values[-1] != 0.0 or any(a <= b for a, b in zip(values, values[1:])):
+        raise ValueError(f"MAESTRO_LTX_STAGE1_SIGMAS must fall strictly from 1.0 to 0.0, got {raw!r}")
+    return values
+
+
 class DistilledPipeline:
     """
     Two-stage distilled video generation pipeline.
@@ -723,7 +737,7 @@ class DistilledPipeline:
         transformer = _TransformerBenchWrapper(self._get_model("transformer"), enabled=bench_transformer)
         bind_interrupt_check(transformer, interrupt_check)
         # DISTILLED_SIGMA_VALUES = [0.421875, 0]
-        stage_1_sigmas = torch.Tensor(DISTILLED_SIGMA_VALUES).to(self.device)
+        stage_1_sigmas = torch.Tensor(_stage_1_sigma_values()).to(self.device)
         pass_no = 1
         if loras_slists is not None:
             stage_1_steps = len(stage_1_sigmas) - 1
